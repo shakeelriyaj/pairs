@@ -1,0 +1,10 @@
+# Allowlist: ignore everything, then re-include only CSV and Python files.
+*
+!*/
+!*.csv
+!*.py
+!.gitignore
+
+# Never track the virtualenv or bytecode (must come after the re-includes above)
+.venv/
+__pycache__/

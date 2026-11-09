@@ -3,7 +3,7 @@
 Steps per file:
   1. Keep only the primary USD listing (drops CAD/SEK/AUD/THB/INR/... cross-listings).
   2. Drop exact duplicate rows (several listings have every row duplicated).
-  3. Back-adjust prices and volume for stock splits, and verify each split
+  3. Back-adjust prices and volume for stock splits (SPLITS table), and verify each split
      against the raw price jump on the split date.
   4. Compute daily simple and log returns from adjusted closes.
 
@@ -12,6 +12,9 @@ Outputs (in ./clean/):
   log_returns.csv   wide format: date x ticker daily log returns (model input)
 
 Note: data has no dividends, so returns are price returns, not total returns.
+
+Every *.csv in data_dir is processed. When adding a stock, add its splits to
+SPLITS; a missed split will trip the MAX_DAILY_MOVE check and stop the run.
 
 Usage: python3 clean_data.py [data_dir]
 """
@@ -28,9 +31,10 @@ SPLITS = [
     ("GOOG", "2022-07-18", 20),
     ("WMT", "2024-02-26", 3),
     ("NFLX", "2025-11-17", 10),
+    ("NVDA", "2021-07-20", 4),
+    ("NVDA", "2024-06-10", 10),
 ]
 
-FILES = ["appl.csv", "amzn.csv", "goog.csv", "msft.csv", "nflx.csv", "tgt.csv", "wmt.csv"]
 PRICE_COLS = ["open", "high", "low", "close_usd", "vwap"]
 MAX_DAILY_MOVE = 0.40  # after adjustment, any larger move is flagged as a data error
 
@@ -104,7 +108,8 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
 
     panel = []
-    for f in FILES:
+    files = sorted(f for f in os.listdir(data_dir) if f.endswith(".csv"))
+    for f in files:
         rows = load_primary_usd(os.path.join(data_dir, f))
         ticker = rows[0]["ticker"]
         rows = adjust_splits(ticker, rows)
