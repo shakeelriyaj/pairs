@@ -1,6 +1,7 @@
 # Allowlist: ignore everything, then re-include only CSV and Python files.
 *
 !*/
+!*.md
 !*.csv
 !*.py
 !.gitignore
